@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+
+<meta name="color-scheme" content="dark" />
+
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Time's Up" />
+
+
+
+<title>Time's Up — Pass &amp; Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#070b1f; --bg2:#0d1330; --panel:#141b3d; --panel2:#1a2250;
+    --ink:#f4f6ff; --muted:#a7b0d8; --line:rgba(255,255,255,.14);
+    --pink:#ff4d8d; --cyan:#00d1ff; --yellow:#ffd166; --violet:#8b6cff;
+    --green:#2ee6a8; --orange:#ff9f43; --red:#ff5a5a;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(700px 420px at 85% -5%, rgba(139,108,255,.35), transparent 60%),
+      radial-gradient(640px 420px at -10% 18%, rgba(0,209,255,.22), transparent 60%),
+      radial-gradient(560px 380px at 50% 110%, rgba(255,77,141,.20), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:
+      radial-gradient(circle at 12% 22%, rgba(255,209,102,.8) 0 2px, transparent 3px),
+      radial-gradient(circle at 88% 14%, rgba(0,209,255,.8) 0 2px, transparent 3px),
+      radial-gradient(circle at 78% 66%, rgba(255,77,141,.7) 0 2px, transparent 3px),
+      radial-gradient(circle at 22% 82%, rgba(46,230,168,.7) 0 2px, transparent 3px),
+      radial-gradient(circle at 55% 8%, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 40% 92%, rgba(255,209,102,.6) 0 2px, transparent 3px);
+  }
+  #app{position:relative; max-width:640px; margin:0 auto; padding:18px 16px 40px}
+  @media(min-width:900px){#app{max-width:760px; padding-top:32px}}
+  h1,h2,h3{font-family:"Baloo 2","Nunito",system-ui,sans-serif; margin:0; line-height:1.05}
+  p{margin:0}
+  button{font-family:inherit; cursor:pointer; touch-action:manipulation}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan); outline-offset:2px}
+
+  /* ---------- boutons ---------- */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%; min-height:58px; padding:14px 18px; border:0; border-radius:18px;
+    font-size:1.12rem; font-weight:900; color:#0a0f2a; background:var(--yellow);
+    box-shadow:0 6px 0 rgba(0,0,0,.35); transition:transform .08s, box-shadow .08s, filter .15s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .btn.primary{background:linear-gradient(135deg,var(--pink),#ff7a59); color:#fff}
+  .btn.cyan{background:linear-gradient(135deg,var(--cyan),#4d7cff); color:#fff}
+  .btn.ghost{background:rgba(255,255,255,.08); color:var(--ink); box-shadow:inset 0 0 0 2px var(--line)}
+  .btn.ghost:active{box-shadow:inset 0 0 0 2px var(--line)}
+  .btn.small{min-height:46px; font-size:1rem; border-radius:14px; padding:10px 14px}
+  .btn:disabled{opacity:.45; cursor:not-allowed; filter:grayscale(.4)}
+  .btn-row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .stack{display:flex; flex-direction:column; gap:12px}
+  .link-btn{background:none;border:0;color:var(--muted);font-weight:800;font-size:.95rem;min-height:44px;padding:10px 6px;text-decoration:underline;text-underline-offset:3px}
+
+  /* ---------- accueil ---------- */
+  .hero{text-align:center; padding:22px 0 8px}
+  .hero .clock{
+    width:104px;height:104px;margin:0 auto 10px;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%,#fff 0 62%,var(--yellow) 63% 100%);
+    position:relative; box-shadow:0 14px 34px rgba(0,0,0,.45);
+    animation:wiggle 2.6s ease-in-out infinite;
+  }
+  .hero .clock::before,.hero .clock::after{content:"";position:absolute;left:50%;top:50%;transform-origin:0 0;border-radius:6px}
+  .hero .clock::before{width:7px;height:34px;background:#0a0f2a;transform:rotate(0deg) translate(-50%,-100%)}
+  .hero .clock::after{width:7px;height:26px;background:var(--pink);transform:rotate(118deg) translate(-50%,-100%)}
+  .hero .clock i{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:#0a0f2a;transform:translate(-50%,-50%)}
+  @keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @media(prefers-reduced-motion:reduce){.hero .clock{animation:none}}
+  .hero h1{font-size:clamp(3rem,15vw,4.6rem); font-weight:800; letter-spacing:.01em;
+    background:linear-gradient(92deg,var(--yellow),var(--pink) 55%,var(--cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));}
+  .hero .sub{color:var(--muted); font-weight:800; font-size:1.05rem; margin-top:6px}
+  .manches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+  .manche-pill{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+  .manche-pill b{display:block;font-family:"Baloo 2",sans-serif;font-size:1.5rem;line-height:1}
+  .manche-pill span{display:block;color:var(--muted);font-weight:800;font-size:.82rem;margin-top:4px;line-height:1.25}
+  .manche-pill:nth-child(1) b{color:var(--cyan)} .manche-pill:nth-child(2) b{color:var(--yellow)} .manche-pill:nth-child(3) b{color:var(--pink)}
+  .resume-card{background:linear-gradient(135deg,rgba(46,230,168,.18),rgba(0,209,255,.14));border:2px solid rgba(46,230,168,.5);border-radius:var(--radius);padding:16px}
+  .resume-card h3{font-size:1.25rem}
+  .resume-card p{color:var(--muted);font-weight:700;margin:4px 0 12px}
+  .toggles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .toggle{min-height:44px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted);font-weight:900;font-size:.95rem}
+  .toggle[aria-pressed="true"]{color:#0a0f2a;background:var(--green);border-color:var(--green)}
+  .foot-note{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;margin-top:18px;line-height:1.5}
+
+  /* ---------- panneaux / formulaires ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .back{flex:0 0 auto;width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font-size:1.3rem;font-weight:900}
+  .topbar h2{font-size:1.9rem}
+  .topbar .kicker{color:var(--muted);font-weight:800;font-size:.9rem}
+  .panel{background:rgba(20,27,61,.88);border:2px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .panel h3{font-size:1.3rem;margin-bottom:6px}
+  .panel .hint{color:var(--muted);font-weight:700;line-height:1.45;margin-bottom:14px}
+  .seg{display:grid;gap:8px}
+  .seg.c2{grid-template-columns:repeat(2,1fr)} .seg.c3{grid-template-columns:repeat(3,1fr)} .seg.c4{grid-template-columns:repeat(4,1fr)}
+  .seg button{min-height:50px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-weight:900;font-size:1.05rem;padding:8px 4px}
+  .seg button[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#0a0f2a}
+  .field-label{display:block;font-weight:900;margin:16px 0 8px}
+  .field-label:first-child{margin-top:0}
+  input[type="text"],textarea{
+    width:100%;border:2px solid var(--line);border-radius:14px;background:rgba(0,0,0,.28);
+    color:var(--ink);font-family:inherit;font-weight:800;font-size:1.05rem;padding:13px 14px;min-height:52px;
+  }
+  textarea{min-height:110px;resize:vertical;line-height:1.5}
+  input::placeholder,textarea::placeholder{color:#6d77a8}
+  .error{background:rgba(255,90,90,.15);border:2px solid rgba(255,90,90,.6);color:#ffc9c9;border-radius:14px;padding:12px 14px;font-weight:800;line-height:1.45;margin-bottom:14px}
+  .sticky-bar{position:sticky;bottom:0;padding:14px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,transparent,var(--bg) 38%)}
+
+  /* équipes */
+  .team-card{border:2px solid var(--line);border-left:10px solid var(--tc,#fff);border-radius:var(--radius);background:rgba(20,27,61,.88);padding:16px;margin-bottom:14px}
+  .team-head{display:flex;gap:10px;align-items:center}
+  .team-head input{flex:1;min-width:0}
+  .swatches{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+  .swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
+  .swatch[aria-pressed="true"]{border-color:#fff;transform:scale(1.12)}
+  .player-row{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .player-row .who{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:900;color:var(--muted)}
+  .player-row input{flex:1;min-width:0}
+  .icon-btn{flex:0 0 auto;width:48px;height:52px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted);font-size:1.15rem;font-weight:900}
+  .add-player{margin-top:12px}
+
+  /* catégories */
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:420px){.cat-grid{grid-template-columns:1fr 1fr}}
+  .cat-btn{text-align:left;border:2px solid var(--line);border-radius:16px;background:rgba(255,255,255,.05);color:var(--muted);padding:13px 14px;min-height:74px}
+  .cat-btn b{display:block;color:var(--ink);font-size:1rem;line-height:1.2}
+  .cat-btn span{display:block;font-size:.83rem;font-weight:800;margin-top:3px;line-height:1.3}
+  .cat-btn .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+  .cat-btn[aria-pressed="true"]{border-color:var(--cc);background:rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 0 0 1px var(--cc)}
+  .cat-btn[aria-pressed="false"]{opacity:.55}
+  .cat-list{display:flex;flex-direction:column;gap:12px}
+  .cat-item{display:flex;gap:14px;background:rgba(20,27,61,.88);border:2px solid var(--line);border-radius:16px;padding:15px}
+  .cat-item .badge{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.25rem;color:#0a0f2a}
+  .cat-item h3{font-size:1.15rem}
+  .cat-item p{color:var(--muted);font-weight:700;line-height:1.4;font-size:.94rem}
+  .cat-item .count{margin-left:auto;flex:0 0 auto;font-weight:900;color:var(--yellow)}
+
+  /* règles */
+  .rule-round{display:flex;gap:14px;padding:14px 0;border-bottom:2px dashed var(--line)}
+  .rule-round:last-child{border-bottom:0}
+  .rule-num{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-size:1.6rem;font-weight:800;color:#0a0f2a}
+  .rule-round h3{font-size:1.2rem;margin-bottom:3px}
+  .rule-round p{color:var(--muted);font-weight:700;line-height:1.5}
+  .forbid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:460px){.forbid{grid-template-columns:1fr}}
+  .forbid div{background:rgba(255,90,90,.1);border:2px solid rgba(255,90,90,.35);border-radius:14px;padding:12px 14px;font-weight:800;line-height:1.4}
+  .forbid b{color:#ff9d9d}
+
+  /* scores */
+  .scorebar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .score-chip{flex:1 1 120px;border-radius:14px;padding:9px 12px;background:rgba(255,255,255,.06);border:2px solid var(--line);display:flex;align-items:center;gap:8px;min-width:0}
+  .score-chip .dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%}
+  .score-chip .nm{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score-chip .pts{margin-left:auto;font-family:"Baloo 2",sans-serif;font-size:1.35rem;font-weight:800}
+  .score-chip.active{border-color:#fff;background:rgba(255,255,255,.13)}
+  .round-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .round-banner .rb{background:var(--yellow);color:#0a0f2a;font-weight:900;border-radius:999px;padding:7px 14px}
+  .round-banner .rule{color:var(--muted);font-weight:800}
+
+  /* suppression d'une carte perso */
+  .discard-btn{flex:0 0 auto;width:40px;height:40px;border-radius:11px;border:0;background:rgba(255,90,90,.2);color:#ff9d9d;font-size:1.05rem;font-weight:900}
+
+  /* passe le téléphone */
+  .pass-screen{text-align:center;padding-top:14px}
+  .pass-screen .who-label{color:var(--muted);font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:.9rem}
+  .pass-screen .speaker{font-family:"Baloo 2",sans-serif;font-size:clamp(2.6rem,13vw,4rem);font-weight:800;line-height:1.05;margin:8px 0 4px;word-break:break-word}
+  .pass-screen .team-name{font-weight:900;font-size:1.15rem}
+  .pass-card{background:rgba(20,27,61,.9);border:2px solid var(--line);border-radius:var(--radius);padding:18px;margin:20px 0;text-align:left}
+  .pass-card h3{font-size:1.25rem;margin-bottom:6px}
+  .pass-card p{color:var(--muted);font-weight:700;line-height:1.55}
+  .last-turn{background:rgba(46,230,168,.13);border:2px solid rgba(46,230,168,.45);border-radius:16px;padding:14px 16px;margin-bottom:16px;text-align:left;font-weight:800;line-height:1.5}
+  .last-turn .found-list{color:var(--muted);font-weight:700}
+
+  /* tour de jeu */
+  .timer-wrap{margin:6px 0 16px}
+  .timer-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .timer-num{font-family:"Baloo 2",sans-serif;font-size:3.4rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .timer-num.danger{color:var(--red);animation:pulse .5s ease-in-out infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+  @media(prefers-reduced-motion:reduce){.timer-num.danger{animation:none}}
+  .cards-left{color:var(--muted);font-weight:900;text-align:right;line-height:1.35}
+  .timer-bar{height:16px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
+  .timer-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .12s linear}
+  .timer-fill.warn{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+  .timer-fill.danger{background:linear-gradient(90deg,var(--red),var(--pink))}
+  .play-card{
+    position:relative;border-radius:28px;padding:34px 22px;min-height:300px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;
+    background:linear-gradient(160deg,#fff,#e8ecff);color:#0a0f2a;
+    box-shadow:0 22px 44px rgba(0,0,0,.5), inset 0 0 0 6px var(--cc,#ffd166);
+    animation:cardIn .22s ease-out;
+  }
+  @keyframes cardIn{from{transform:translateY(14px) rotate(-1.2deg);opacity:.4}to{transform:none;opacity:1}}
+  @media(prefers-reduced-motion:reduce){.play-card{animation:none}}
+  .play-card .cat-tag{font-weight:900;letter-spacing:.05em;text-transform:uppercase;font-size:.85rem;color:#5a6390}
+  .play-card .word{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(2.4rem,11vw,4rem);line-height:1.08;word-break:break-word}
+  .play-card .rule-note{font-weight:800;color:#5a6390;line-height:1.4;max-width:420px}
+  .turn-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .btn-found{background:linear-gradient(135deg,#1fd68f,var(--green));color:#06281b;font-size:1.35rem;min-height:76px;border-radius:20px}
+  .btn-pass{background:linear-gradient(135deg,#ffb03a,var(--orange));color:#3a1e00;font-size:1.35rem;min-height:76px;border-radius:20px}
+  .btn-pass:disabled{background:rgba(255,255,255,.14);color:var(--muted);box-shadow:none}
+  .turn-sub{display:flex;gap:10px;margin-top:12px}
+  .turn-sub .btn{flex:1}
+  .turn-found{margin-top:16px;color:var(--muted);font-weight:800;line-height:1.6;text-align:center}
+  .turn-found b{color:var(--green)}
+
+  /* pause */
+  .overlay{position:fixed;inset:0;background:rgba(4,6,20,.86);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;z-index:50}
+  .overlay .box{width:100%;max-width:420px;background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:24px;text-align:center}
+  .overlay h2{font-size:2.2rem;margin-bottom:8px}
+  .overlay p{color:var(--muted);font-weight:700;line-height:1.5;margin-bottom:18px}
+
+  /* récap / final */
+  .score-table{width:100%;border-collapse:collapse;font-weight:800}
+  .score-table th,.score-table td{padding:11px 8px;text-align:center;border-bottom:2px solid var(--line)}
+  .score-table th{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+  .score-table td:first-child,.score-table th:first-child{text-align:left}
+  .score-table .total{font-family:"Baloo 2",sans-serif;font-size:1.3rem}
+  .score-table tr.winner td{background:rgba(255,209,102,.13)}
+  .team-dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+  .trophy{font-size:4.2rem;text-align:center;line-height:1.1}
+  .winner-name{text-align:center;font-family:"Baloo 2",sans-serif;font-size:clamp(2.2rem,10vw,3.4rem);font-weight:800;line-height:1.1;word-break:break-word}
+  .winner-sub{text-align:center;color:var(--muted);font-weight:800;margin:8px 0 20px;line-height:1.5}
+  .confetti{position:relative;height:0}
+  .confetti i{position:absolute;top:-6px;width:9px;height:15px;border-radius:2px;opacity:.9;animation:fall 2.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(340px) rotate(560deg);opacity:0}}
+  @media(prefers-reduced-motion:reduce){.confetti{display:none}}
+  .center{text-align:center}
+  .mt{margin-top:16px}
+  .custom-msg{font-weight:800;line-height:1.45;margin-top:10px}
+  .custom-msg.ok{color:var(--green)}
+  .custom-msg.warn{color:var(--yellow)}
+  .custom-toggles{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .toggle:disabled{opacity:.45;cursor:not-allowed}
+  .custom-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .custom-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:2px solid var(--line);border-radius:13px;padding:8px 8px 8px 13px;min-height:52px}
+  .custom-item .t{flex:1;min-width:0;font-weight:900;line-height:1.25;word-break:break-word}
+  .bank-badge{display:inline-block;background:rgba(255,209,102,.18);color:var(--yellow);border-radius:999px;padding:2px 8px;font-size:.75rem;margin-left:6px;vertical-align:1px}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Time's Up">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<main id="app" aria-live="off"></main>
+<script>
+"use strict";
+/* ============================================================
+   Time's Up — Pass & Play
+   Banque de cartes originale, règles classiques en 3 manches.
+   Tout accès au stockage est protégé (repli mémoire) pour que
+   le jeu s'ouvre aussi dans un aperçu intégré qui le refuse.
+   ============================================================ */
+
+/*BANK_START*/
+var CATEGORIES = [
+  { id:"personnalites", name:"Personnalités", color:"#ffd166", desc:"Stars, sportifs, artistes et figures historiques.", cards:[
+    "Albert Einstein","Marie Curie","Napoléon Bonaparte","Léonard de Vinci","Jeanne d'Arc","Louis XIV","Victor Hugo","Molière",
+    "Charlie Chaplin","Marilyn Monroe","Michael Jackson","Beyoncé","Madonna","Elvis Presley","Bob Marley","Freddie Mercury",
+    "David Bowie","Lady Gaga","Shakira","Kylian Mbappé","Zinédine Zidane","Serena Williams","Usain Bolt","Lionel Messi",
+    "Cristiano Ronaldo","Rafael Nadal","Simone Biles","Neil Armstrong","Thomas Pesquet","Jacques Cousteau","Coco Chanel","Salvador Dalí",
+    "Cléopâtre","Jules César","Pablo Picasso","Frida Kahlo","Vincent van Gogh","Louis Pasteur","Simone Veil","Nelson Mandela",
+    "Mahatma Gandhi","Barack Obama","Taylor Swift","Billie Eilish","LeBron James","Roger Federer","Teddy Riner","Antoine Dupont",
+    "Léon Marchand","Bruce Lee"]},
+  { id:"films", name:"Films et séries", color:"#ff4d8d", desc:"Grands films, séries cultes et héros de cinéma.", cards:[
+    "Titanic","Harry Potter","Star Wars","Le Seigneur des Anneaux","Jurassic Park","Avatar","Matrix","Gladiator",
+    "Le Roi Lion","Shrek","Toy Story","Ratatouille","Amélie Poulain","Intouchables","Bienvenue chez les Ch'tis","Les Bronzés",
+    "Kaamelott","Friends","Game of Thrones","Stranger Things","La Casa de Papel","Squid Game","Breaking Bad","The Office",
+    "Lupin","Mercredi","Spider-Man","Batman","James Bond","Indiana Jones","Pirates des Caraïbes","Forrest Gump",
+    "Les Visiteurs","Le Dîner de cons","La Grande Vadrouille","OSS 117","La Reine des neiges","Vaiana","Les Minions","Le Monde de Nemo",
+    "Aladdin","Mary Poppins","E.T. l'extra-terrestre","Retour vers le futur","SOS Fantômes","Barbie","Dune","Top Gun",
+    "Peaky Blinders","Emily in Paris"]},
+  { id:"musique", name:"Musique", color:"#8b6cff", desc:"Instruments, styles, chanteurs et compositeurs.", cards:[
+    "Guitare électrique","Piano","Batterie","Violon","Trompette","Saxophone","Accordéon","Harmonica",
+    "DJ","Karaoké","Concert de rock","Opéra","Rap","Jazz","Disco","Tango",
+    "Johnny Hallyday","Édith Piaf","Stromae","Angèle","Aya Nakamura","Céline Dion","Daft Punk","Jean-Jacques Goldman",
+    "Mozart","Beethoven","Berceuse","Hymne national","Chanson de Noël","Valse","Rock'n'roll","Chef d'orchestre",
+    "Ukulélé","Harpe","Clarinette","Flûte traversière","Microphone","Casque audio","Vinyle","Reggae",
+    "Salsa","Flamenco","Hip-hop","Mylène Farmer","Orelsan","Soprano","The Beatles","Queen",
+    "ABBA","David Guetta"]},
+  { id:"animaux", name:"Animaux", color:"#2ee6a8", desc:"De la savane au fond des océans.", cards:[
+    "Lion","Éléphant","Girafe","Kangourou","Pingouin","Panda","Koala","Hippopotame",
+    "Crocodile","Serpent","Grenouille","Tortue","Requin","Dauphin","Pieuvre","Crabe",
+    "Chien","Chat","Cheval","Vache","Cochon","Mouton","Poule","Canard",
+    "Abeille","Papillon","Araignée","Fourmi","Hibou","Aigle","Chauve-souris","Renard",
+    "Singe","Gorille","Zèbre","Rhinocéros","Ours polaire","Loup","Écureuil","Hérisson",
+    "Baleine","Méduse","Étoile de mer","Escargot","Coccinelle","Perroquet","Flamant rose","Paon",
+    "Lapin","Tigre"]},
+  { id:"objets", name:"Objets du quotidien", color:"#00d1ff", desc:"Ce qui traîne dans toutes les maisons.", cards:[
+    "Téléphone portable","Ordinateur","Télévision","Réfrigérateur","Machine à laver","Aspirateur","Four à micro-ondes","Cafetière",
+    "Parapluie","Lunettes de soleil","Chapeau","Sac à dos","Valise","Clé","Montre","Miroir",
+    "Chaise","Table","Lit","Canapé","Lampe","Porte","Fenêtre","Échelle",
+    "Brosse à dents","Peigne","Ciseaux","Marteau","Tournevis","Bougie","Ballon","Vélo",
+    "Fourchette","Cuillère","Assiette","Tasse","Stylo","Cahier","Livre","Télécommande",
+    "Appareil photo","Console de jeux","Robot aspirateur","Douche","Baignoire","Sèche-cheveux","Fer à repasser","Balai",
+    "Réveil","Carte bancaire"]},
+  { id:"metiers", name:"Métiers", color:"#ff9f43", desc:"À mimer avec les gestes du métier.", cards:[
+    "Médecin","Pompier","Policier","Enseignant","Boulanger","Coiffeur","Plombier","Électricien",
+    "Cuisinier","Serveur","Agriculteur","Pêcheur","Pilote d'avion","Astronaute","Dentiste","Vétérinaire",
+    "Peintre","Musicien","Acteur","Photographe","Journaliste","Avocat","Juge","Architecte",
+    "Mécanicien","Jardinier","Bibliothécaire","Facteur","Maçon","Chirurgien","Sauveteur en mer","Détective",
+    "Infirmier","Ambulancier","Psychologue","Caissier","Banquier","Ingénieur","Informaticien","Écrivain",
+    "Guide touristique","Hôtesse de l'air","Conducteur de train","Chauffeur de taxi","Livreur","Éboueur","Militaire","Menuisier",
+    "Fleuriste","Présentateur télé"]},
+  { id:"sport", name:"Sport", color:"#4dff88", desc:"Disciplines, gestes et grands rendez-vous.", cards:[
+    "Football","Basketball","Tennis","Rugby","Natation","Boxe","Judo","Escrime",
+    "Ski","Snowboard","Surf","Escalade","Cyclisme","Marathon","Gymnastique","Équitation",
+    "Volley-ball","Handball","Golf","Ping-pong","Badminton","Patinage artistique","Plongée","Aviron",
+    "Penalty","Coup franc","Médaille d'or","Coupe du monde","Jeux olympiques","Arbitre","Gardien de but","Podium",
+    "Pétanque","Bowling","Billard","Fléchettes","Karaté","Yoga","Skateboard","Roller",
+    "Formule 1","Voile","Kayak","Parapente","Saut en parachute","Tir à l'arc","Hockey sur glace","Baseball",
+    "Tour de France","Carton rouge"]},
+  { id:"nourriture", name:"Nourriture", color:"#ff6b6b", desc:"Plats, douceurs et boissons à faire saliver.", cards:[
+    "Pizza","Hamburger","Sushi","Croissant","Baguette","Fromage","Chocolat","Glace",
+    "Pomme","Banane","Fraise","Citron","Pastèque","Ananas","Mangue","Carotte",
+    "Spaghetti","Omelette","Crêpe","Gaufre","Tarte aux pommes","Soupe","Salade","Frites",
+    "Café","Thé","Jus d'orange","Champagne","Pop-corn","Bonbon","Miel","Piment",
+    "Pain au chocolat","Macaron","Tiramisu","Donut","Barbe à papa","Confiture","Yaourt","Œuf au plat",
+    "Saucisson","Poulet rôti","Saumon","Crevette","Raclette","Couscous","Lasagnes","Kebab",
+    "Kiwi","Cerise"]},
+  { id:"lieux", name:"Lieux", color:"#38b6ff", desc:"Monuments, villes et endroits du quotidien.", cards:[
+    "Tour Eiffel","Paris","Plage","Montagne","Désert","Forêt","Île déserte","Pôle Nord",
+    "Cinéma","Bibliothèque","Musée","Hôpital","École","Gare","Aéroport","Supermarché",
+    "Château","Phare","Pyramides d'Égypte","Statue de la Liberté","Muraille de Chine","Venise","New York","Londres",
+    "Restaurant","Boulangerie","Piscine","Stade","Camping","Ferme","Zoo","Discothèque",
+    "Tour de Pise","Big Ben","Colisée","Mont-Saint-Michel","Château de Versailles","Arc de triomphe","Mont Blanc","Sahara",
+    "Volcan","Cascade","Marché","Rome","Bureau de poste","Pharmacie","Mairie","Théâtre",
+    "Cirque","Fête foraine"]},
+  { id:"fictifs", name:"Personnages fictifs", color:"#e879f9", desc:"Héros de contes, BD, jeux vidéo et dessins animés.", cards:[
+    "Superman","Wonder Woman","Le Père Noël","La Fée Clochette","Cendrillon","Blanche-Neige","Pinocchio","Peter Pan",
+    "Sherlock Holmes","Dracula","Frankenstein","Le Petit Prince","Astérix","Obélix","Tintin","Milou",
+    "Mickey Mouse","Donald Duck","Bugs Bunny","Homer Simpson","Mario","Pikachu","Sonic","Bob l'éponge",
+    "Le Chat Botté","Robin des Bois","Zorro","Tarzan","King Kong","Godzilla","Le Grinch","La Petite Sirène",
+    "Hermione Granger","Voldemort","Gandalf","Dark Vador","Yoda","Chewbacca","Joker","Iron Man",
+    "Thor","Hulk","Naruto","Goku","Link","Zelda","Lara Croft","Le Petit Chaperon rouge",
+    "Raiponce","Simba"]}
+];
+/*BANK_END*/
+
+var TEAM_COLORS = ["#ff4d8d","#00d1ff","#ffd166","#8b6cff","#2ee6a8","#ff9f43"];
+var ROUND_RULES = [
+  null,
+  { title:"Décris librement", short:"Manche 1 · Décrire", detail:"Décris la carte avec tes mots, sans jamais la nommer. Ton équipe propose autant de réponses qu'elle veut. Tu peux aussi passer une carte trop dure : elle retourne sous la pioche.", note:"Décris sans nommer · réponses illimitées · passe autorisée" },
+  { title:"Un seul mot", short:"Manche 2 · Un mot", detail:"Un seul mot pour faire deviner, pas un de plus. Ton équipe n'a droit qu'à une seule proposition par carte. Tu peux passer une carte trop dure.", note:"Un seul mot · une proposition · passe autorisée" },
+  { title:"Mime et bruitages", short:"Manche 3 · Mime", detail:"Mime la carte et fais des bruitages, mais pas un mot. Ton équipe n'a droit qu'à une seule proposition par carte. Tu peux passer.", note:"Mime et bruitages, sans parler · une proposition · passe autorisée" }
+];
+
+/* ---------- stockage protégé, repli mémoire ---------- */
+var memoryStore = {};
+var store = {
+  get: function(k){
+    try { var v = window.localStorage.getItem(k); if (v !== null) return v; } catch(e){}
+    return Object.prototype.hasOwnProperty.call(memoryStore,k) ? memoryStore[k] : null;
+  },
+  set: function(k,v){
+    memoryStore[k] = v;
+    try { window.localStorage.setItem(k,v); } catch(e){}
+  },
+  remove: function(k){
+    delete memoryStore[k];
+    try { window.localStorage.removeItem(k); } catch(e){}
+  }
+};
+var SAVE_KEY = "timesup-pass-play-save-v1";
+var PREF_KEY = "timesup-pass-play-prefs-v1";
+var CUSTOM_KEY = "timesup-pass-play-custom-cards-v1";
+
+/* ---------- état ---------- */
+function defaultDraft(){
+  return {
+    teamCount: 2,
+    teams: [
+      { name:"Les Éclairs", color:TEAM_COLORS[0], players:["Joueur 1","Joueur 2"] },
+      { name:"Les Fusées",  color:TEAM_COLORS[1], players:["Joueur 3","Joueur 4"] },
+      { name:"Les Tornades",color:TEAM_COLORS[2], players:["Joueur 5","Joueur 6"] },
+      { name:"Les Comètes", color:TEAM_COLORS[3], players:["Joueur 7","Joueur 8"] }
+    ],
+    deckSize: 30, duration: 30,
+    categories: CATEGORIES.map(function(c){return c.id;}),
+    customText: "", customOnly: false, includeCustom: true
+  };
+}
+var screen = "home";
+var lastRenderedScreen = "";
+var customClearArmed = false;
+var customFeedbackMsg = "";           /* écrans : home | rules | categories | setup | pass | turn | roundEnd | final */
+var draft = defaultDraft();
+var game = null;               /* partie en cours (sérialisable) */
+var setupError = "";
+var paused = false;
+var prefs = { sound:true, vibrate:true };
+try {
+  var savedPrefs = JSON.parse(store.get(PREF_KEY) || "null");
+  if (savedPrefs) prefs = { sound: savedPrefs.sound !== false, vibrate: savedPrefs.vibrate !== false };
+} catch(e){}
+var savedCustom = loadCustomState();
+draft.customText = savedCustom.text;
+draft.includeCustom = savedCustom.include;
+draft.customOnly = savedCustom.only;
+if (savedCustom.migrated) saveCustomState();
+
+var timer = { interval:null, endAt:0, remainingMs:0, lastSecond:-1 };
+var audioCtx = null;
+var wakeLock = null;
+
+/* ---------- utilitaires ---------- */
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function catById(id){
+  for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return CATEGORIES[i];
+  return { id:id, name:id, color:"#ffd166", cards:[] };
+}
+function totalBank(){ return CATEGORIES.reduce(function(n,c){ return n + c.cards.length; }, 0); }
+var BANK_TITLES = {};
+CATEGORIES.forEach(function(c){ c.cards.forEach(function(t){ BANK_TITLES[t.toLowerCase()] = true; }); });
+function parseCustom(text){
+  var seen = {}, out = [];
+  String(text || "").split(/\r?\n/).forEach(function(line){
+    var t = line.trim().replace(/\s+/g," ").slice(0,60);
+    if (!t) return;
+    var key = t.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = true; out.push(t);
+  });
+  return out;
+}
+function buildPool(settings){
+  var pool = [], seen = {};
+  function push(title, catId){
+    var key = title.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = true;
+    pool.push({ t:title, c:catId });
+  }
+  if (!settings.customOnly){
+    settings.categories.forEach(function(id){
+      catById(id).cards.forEach(function(t){ push(t, id); });
+    });
+  }
+  if (settings.customOnly || settings.includeCustom !== false){
+    parseCustom(settings.customText).forEach(function(t){ push(t, "perso"); });
+  }
+  return pool;
+}
+function teamTotal(team){ return team.scores[0] + team.scores[1] + team.scores[2]; }
+function currentSpeaker(){
+  var team = game.teams[game.currentTeamIdx];
+  return team.players[team.speakerIdx % team.players.length];
+}
+function vibrate(pattern){
+  if (!prefs.vibrate) return;
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){}
+}
+function beep(freq, durMs, delayMs, type, gain){
+  if (!prefs.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t0 = audioCtx.currentTime + (delayMs || 0) / 1000;
+    var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = type || "sine"; osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.16, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + durMs / 1000);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + durMs / 1000 + 0.02);
+  } catch(e){}
+}
+function requestWakeLock(){
+  try {
+    if (navigator.wakeLock && !wakeLock){
+      navigator.wakeLock.request("screen").then(function(wl){
+        wakeLock = wl;
+        wl.addEventListener("release", function(){ wakeLock = null; });
+      }).catch(function(){});
+    }
+  } catch(e){}
+}
+function releaseWakeLock(){
+  try { if (wakeLock) wakeLock.release(); } catch(e){}
+  wakeLock = null;
+}
+
+/* ---------- sauvegarde / reprise ---------- */
+function saveGame(){
+  if (!game) return;
+  try { store.set(SAVE_KEY, JSON.stringify(game)); } catch(e){}
+}
+function loadGame(){
+  try {
+    var raw = store.get(SAVE_KEY);
+    if (!raw) return null;
+    var g = JSON.parse(raw);
+    if (!g || !g.teams || !g.deck || !g.phase) return null;
+    /* Reprise en plein tour : on revient à l'écran « passe le téléphone »
+       avec le temps restant, sans révéler la carte. */
+    if (g.phase === "turn") g.phase = "pass";
+    /* Migration : les parties sauvegardées à l'ancienne étape de
+       présélection démarrent directement à la manche 1, avec le paquet
+       tel qu'il avait été constitué (écarts déjà appliqués). */
+    if (g.phase === "preview"){
+      g.phase = "pass";
+      g.round = 1;
+      g.currentTeamIdx = 0;
+      g.nextTeamIdx = 0;
+      g.remaining = shuffle(g.deck);
+      g.foundThisRound = [];
+      g.turnFound = [];
+      g.undoStack = [];
+      g.lastTurn = null;
+      g.savedRemainingMs = 0;
+      delete g.reserve;
+      delete g.discards;
+    }
+    if (["pass","roundEnd","final"].indexOf(g.phase) < 0) return null;
+    return g;
+  } catch(e){ return null; }
+}
+function clearSave(){ store.remove(SAVE_KEY); }
+function savePrefs(){ try { store.set(PREF_KEY, JSON.stringify(prefs)); } catch(e){} }
+
+/* ---------- cartes perso : sauvegarde durable, clé séparée ----------
+   Indépendante de la sauvegarde de partie : abandonner ou terminer une
+   partie ne les efface jamais, et elles ne sont jamais écrasées par elle. */
+function loadCustomState(){
+  try {
+    var raw = store.get(CUSTOM_KEY);
+    if (raw !== null){
+      var parsed = JSON.parse(raw);
+      if (typeof parsed === "string") return { text: parsed, include: true, only: false, migrated: false };
+      if (parsed && typeof parsed === "object") return {
+        text: String(parsed.text || ""),
+        include: parsed.include !== false,
+        only: !!parsed.only,
+        migrated: false
+      };
+    }
+  } catch(e){}
+  /* Première fois : récupérer les cartes perso d'une éventuelle partie
+     sauvegardée par l'ancienne version, pour ne rien perdre. */
+  var g = loadGame();
+  if (g && g.settings && g.settings.customText){
+    return { text: g.settings.customText, include: true, only: !!g.settings.customOnly, migrated: true };
+  }
+  return { text: "", include: true, only: false, migrated: false };
+}
+function saveCustomState(){
+  try {
+    store.set(CUSTOM_KEY, JSON.stringify({
+      text: draft.customText,
+      include: draft.includeCustom !== false,
+      only: !!draft.customOnly
+    }));
+  } catch(e){}
+}
+function setCustomText(text){
+  draft.customText = String(text || "");
+  saveCustomState();
+}
+function removeCustomCard(title){
+  var key = String(title).toLowerCase();
+  var kept = parseCustom(draft.customText).filter(function(t){ return t.toLowerCase() !== key; });
+  customClearArmed = false;
+  customFeedbackMsg = "Carte « " + title + " » supprimée de tes cartes perso.";
+  setCustomText(kept.join("\n"));
+}
+function clearCustomCards(){
+  customClearArmed = false;
+  customFeedbackMsg = "Toutes tes cartes perso ont été supprimées.";
+  setCustomText("");
+}
+function parseCustomDetailed(text){
+  var seen = {}, cards = [], duplicates = [], bankDuplicates = [];
+  String(text || "").split(/\r?\n/).forEach(function(line){
+    var t = line.trim().replace(/\s+/g, " ").slice(0, 60);
+    if (!t) return;
+    var k = t.toLowerCase();
+    if (seen[k]){
+      if (duplicates.indexOf(seen[k]) < 0) duplicates.push(seen[k]);
+      return;
+    }
+    seen[k] = t;
+    cards.push(t);
+    if (BANK_TITLES[k]) bankDuplicates.push(t);
+  });
+  return { cards: cards, duplicates: duplicates, bankDuplicates: bankDuplicates };
+}
+function customFeedbackHtml(){
+  var d = parseCustomDetailed(draft.customText);
+  var out = "";
+  if (customFeedbackMsg) out += '<p class="custom-msg ok">' + esc(customFeedbackMsg) + "</p>";
+  out += '<p class="custom-msg ok">✓ ' + d.cards.length + " carte(s) perso sauvegardée(s) automatiquement sur cet appareil — retrouvées à chaque partie, même après fermeture.</p>";
+  if (d.duplicates.length)
+    out += '<p class="custom-msg warn">⚠ Doublon(s) détecté(s) : ' + d.duplicates.map(esc).join(", ") +
+      " — compté(s) une seule fois, retiré(s) quand tu quitteras le champ.</p>";
+  if (d.bankDuplicates.length)
+    out += '<p class="custom-msg warn">ℹ Déjà dans la banque de ' + totalBank() + " cartes : " + d.bankDuplicates.map(esc).join(", ") +
+      " — elle(s) ne sera/seront pas en double dans le paquet.</p>";
+  return out;
+}
+function customListHtml(){
+  var cards = parseCustom(draft.customText);
+  if (!cards.length)
+    return '<p class="hint" style="margin:14px 0 0">Aucune carte perso pour le moment. Écris-en ci-dessus : elles seront sauvegardées tout de suite et réutilisables à chaque soirée.</p>';
+  var items = cards.map(function(t, i){
+    var inBank = BANK_TITLES[t.toLowerCase()];
+    return '<div class="custom-item"><span class="t">' + esc(t) +
+      (inBank ? '<span class="bank-badge">déjà dans la banque</span>' : "") + "</span>" +
+      '<button class="discard-btn" data-action="delete-custom" data-idx="' + i +
+      '" aria-label="Supprimer la carte perso ' + esc(t) + '">✕</button></div>';
+  }).join("");
+  return '<div class="custom-list">' + items + "</div>" +
+    '<button class="btn ghost small mt" data-action="clear-custom">' +
+    (customClearArmed
+      ? "⚠ Confirmer : supprimer les " + cards.length + " cartes perso"
+      : "🗑 Supprimer toutes mes cartes perso") + "</button>";
+}
+
+/* ---------- création de partie ---------- */
+function validateDraft(d){
+  var teams = d.teams.slice(0, d.teamCount);
+  for (var i = 0; i < teams.length; i++){
+    if (!teams[i].name.trim()) return "Donne un nom à l'équipe " + (i + 1) + ".";
+    var players = teams[i].players.map(function(p){ return p.trim(); }).filter(Boolean);
+    if (players.length < 2) return "« " + teams[i].name.trim() + " » a besoin d'au moins 2 joueurs (un orateur, un devineur).";
+    var seen = {};
+    for (var j = 0; j < players.length; j++){
+      var k = players[j].toLowerCase();
+      if (seen[k]) return "Deux joueurs s'appellent « " + players[j] + " » dans « " + teams[i].name.trim() + " » : change un prénom pour la rotation des orateurs.";
+      seen[k] = true;
+    }
+  }
+  var names = teams.map(function(t){ return t.name.trim().toLowerCase(); });
+  if (new Set(names).size !== names.length) return "Deux équipes portent le même nom : renomme-en une.";
+  var custom = parseCustom(d.customText);
+  if (d.customOnly){
+    if (custom.length < 10) return "Mode 100 % perso : écris au moins 10 cartes (une par ligne). Tu en as " + custom.length + ".";
+  } else if (!d.categories.length && (d.includeCustom === false ? 0 : custom.length) < d.deckSize){
+    return "Choisis au moins une catégorie, ou inclus assez de cartes perso dans le paquet.";
+  }
+  var pool = buildPool(d);
+  var deckSize = Math.min(d.deckSize, pool.length);
+  if (pool.length < 10) return "Pas assez de cartes disponibles (" + pool.length + ") : coche plus de catégories.";
+  if (!d.customOnly && pool.length < d.deckSize)
+    return "Il faut " + d.deckSize + " cartes mais ta sélection n'en contient que " + pool.length + " : coche une catégorie de plus ou réduis le paquet.";
+  return "";
+}
+function createGame(d){
+  var pool = shuffle(buildPool(d));
+  var deckSize = Math.min(d.deckSize, pool.length);
+  var deck = pool.slice(0, deckSize);
+  return {
+    version: 1,
+    phase: "pass",
+    settings: {
+      deckSize: deckSize, duration: d.duration,
+      categories: d.categories.slice(),
+      customText: (d.customOnly || d.includeCustom !== false) ? d.customText : "",
+      customOnly: !!d.customOnly, includeCustom: d.includeCustom !== false
+    },
+    teams: d.teams.slice(0, d.teamCount).map(function(t){
+      return {
+        name: t.name.trim(), color: t.color,
+        players: t.players.map(function(p){ return p.trim(); }).filter(Boolean),
+        speakerIdx: 0, scores: [0,0,0]
+      };
+    }),
+    deck: deck,
+    remaining: shuffle(deck), foundThisRound: [],
+    round: 1, currentTeamIdx: 0, nextTeamIdx: 0,
+    turnFound: [], undoStack: [], lastTurn: null,
+    savedRemainingMs: 0
+  };
+}
+function draftFromGame(g){
+  var d = defaultDraft();
+  d.teamCount = g.teams.length;
+  g.teams.forEach(function(t, i){
+    d.teams[i] = { name:t.name, color:t.color, players:t.players.slice() };
+  });
+  d.deckSize = [20,30,40].indexOf(g.settings.deckSize) >= 0 ? g.settings.deckSize : 30;
+  d.duration = g.settings.duration;
+  d.categories = g.settings.categories.slice();
+  d.customText = draft.customText || g.settings.customText || "";
+  d.includeCustom = draft.includeCustom !== false;
+  d.customOnly = !!g.settings.customOnly;
+  if (d.customOnly) d.includeCustom = true;
+  return d;
+}
+
+/* ---------- fragments d'affichage ---------- */
+function scoreBar(){
+  if (!game) return "";
+  return '<div class="scorebar" aria-label="Scores">' + game.teams.map(function(t, i){
+    return '<div class="score-chip' + (i === game.currentTeamIdx && (screen === "pass" || screen === "turn") ? " active" : "") + '">' +
+      '<span class="dot" style="background:' + t.color + '"></span>' +
+      '<span class="nm">' + esc(t.name) + '</span>' +
+      '<span class="pts">' + teamTotal(t) + '</span></div>';
+  }).join("") + "</div>";
+}
+function roundBanner(){
+  var r = ROUND_RULES[game.round];
+  return '<div class="round-banner"><span class="rb">Manche ' + game.round + "/3 · " + esc(r.title) + '</span>' +
+    '<span class="rule">' + esc(r.note) + "</span></div>";
+}
+function confettiHtml(){
+  var colors = ["#ff4d8d","#00d1ff","#ffd166","#8b6cff","#2ee6a8","#ff9f43"];
+  var out = '<div class="confetti" aria-hidden="true">';
+  for (var i = 0; i < 36; i++){
+    out += '<i style="left:' + (Math.random() * 98) + "%;background:" + colors[i % colors.length] +
+      ";animation-delay:" + (Math.random() * 0.7).toFixed(2) + 's"></i>';
+  }
+  return out + "</div>";
+}
+function scoreTable(highlightWinners){
+  var totals = game.teams.map(teamTotal);
+  var best = Math.max.apply(null, totals);
+  var head = "<tr><th>Équipe</th><th>M.1</th><th>M.2</th><th>M.3</th><th>Total</th></tr>";
+  var rows = game.teams.map(function(t, i){
+    var win = highlightWinners && totals[i] === best;
+    return '<tr' + (win ? ' class="winner"' : "") + "><td>" +
+      '<span class="team-dot" style="background:' + t.color + '"></span>' + esc(t.name) + (win ? " 🏆" : "") + "</td>" +
+      "<td>" + t.scores[0] + "</td><td>" + t.scores[1] + "</td><td>" + t.scores[2] + "</td>" +
+      '<td class="total">' + totals[i] + "</td></tr>";
+  }).join("");
+  return '<table class="score-table">' + head + rows + "</table>";
+}
+
+/* ---------- écrans ---------- */
+function renderHome(){
+  var saved = loadGame();
+  var customCount = parseCustom(draft.customText).length;
+  var resumeHtml = "";
+  if (saved){
+    var label = saved.phase === "final" ? "Partie terminée — voir le résultat"
+      : saved.phase === "roundEnd" ? "Fin de la manche " + saved.round + " sur 3"
+      : "Manche " + saved.round + " sur 3 · " + saved.remaining.length + " cartes restantes";
+    var scores = saved.teams.map(function(t){ return esc(t.name) + " " + teamTotal(t); }).join(" · ");
+    resumeHtml =
+      '<section class="resume-card"><h3>Partie en cours</h3><p>' + esc(label) + "<br>" + scores + "</p>" +
+      '<button class="btn" data-action="resume">▶ Reprendre la partie</button>' +
+      '<div class="center"><button class="link-btn" data-action="discard-save">Abandonner cette partie</button></div></section>';
+  }
+  return '' +
+  '<div class="hero"><div class="clock" aria-hidden="true"><i></i></div>' +
+    "<h1>Time's Up</h1>" +
+    '<p class="sub">Pass &amp; Play · un seul téléphone, 3 manches, un paquet de cartes</p></div>' +
+  '<div class="manches">' +
+    '<div class="manche-pill"><b>1</b><span>Décrire librement</span></div>' +
+    '<div class="manche-pill"><b>2</b><span>Un seul mot</span></div>' +
+    '<div class="manche-pill"><b>3</b><span>Mimer sans parler</span></div>' +
+  "</div>" +
+  '<div class="stack">' + resumeHtml +
+    '<button class="btn primary" data-action="new-game" style="min-height:68px;font-size:1.3rem">🎉 Nouvelle partie</button>' +
+    '<div class="btn-row">' +
+      '<button class="btn ghost" data-action="go-rules">📖 Règles</button>' +
+      '<button class="btn ghost" data-action="go-categories">🃏 Catégories</button>' +
+    "</div>" +
+  "</div>" +
+  '<div class="toggles">' +
+    '<button class="toggle" data-action="toggle-sound" aria-pressed="' + prefs.sound + '">🔔 Sons ' + (prefs.sound ? "activés" : "coupés") + "</button>" +
+    '<button class="toggle" data-action="toggle-vibrate" aria-pressed="' + prefs.vibrate + '">📳 Vibrations ' + (prefs.vibrate ? "activées" : "coupées") + "</button>" +
+  "</div>" +
+  '<p class="foot-note">' + totalBank() + " cartes originales en " + CATEGORIES.length + " catégories (" +
+    (CATEGORIES.length ? CATEGORIES[0].cards.length : 0) + " par catégorie), plus tes cartes perso.<br>" +
+    (customCount
+      ? "✏️ " + customCount + " carte(s) perso sauvegardée(s) sur cet appareil, prêtes pour la prochaine partie.<br>"
+      : "") +
+    "4 joueurs minimum, 2 à 4 équipes. La partie et tes cartes perso se sauvegardent automatiquement.</p>";
+}
+
+function renderRules(){
+  return '' +
+  '<div class="topbar"><button class="back" data-action="go-home" aria-label="Retour">←</button>' +
+    '<div><h2>Les règles</h2><p class="kicker">Le classique jeu de soirée, en 3 manches</p></div></div>' +
+  '<section class="panel"><h3>Le principe</h3>' +
+    '<p class="hint" style="margin-bottom:0">Un même paquet de cartes sert pour les 3 manches. À chaque tour, un orateur fait deviner le plus de cartes possible à son équipe avant la fin du chrono. Chaque carte trouvée vaut <strong>1 point</strong>. L\'orateur change à chaque tour au sein de l\'équipe. Quand le temps s\'écoule, la carte en cours retourne dans la pioche et le téléphone passe à l\'équipe suivante. La manche se termine quand toutes les cartes ont été trouvées, puis on remélange le même paquet pour la manche suivante. À la fin des 3 manches, l\'équipe avec le plus de points gagne.</p></section>' +
+  '<section class="panel"><h3>Les 3 manches</h3>' +
+    '<div class="rule-round"><div class="rule-num" style="background:var(--cyan)">1</div><div><h3>Décrire librement</h3>' +
+      "<p>Décris la carte avec tes mots, sans jamais la nommer ni utiliser un mot de la même famille. Ton équipe propose <strong>autant de réponses qu'elle veut</strong>, et tu peux <strong>passer</strong> une carte trop dure : elle retourne sous la pioche. C'est la manche où tout le monde découvre les cartes — retiens-les, elles reviennent !</p></div></div>" +
+    '<div class="rule-round"><div class="rule-num" style="background:var(--yellow)">2</div><div><h3>Un seul mot</h3>' +
+      "<p>Un seul mot pour faire deviner, pas un de plus. Ton équipe n'a droit qu'à <strong>une seule proposition</strong> par carte. Tu peux passer une carte trop dure : elle retourne sous la pioche.</p></div></div>" +
+    '<div class="rule-round"><div class="rule-num" style="background:var(--pink)">3</div><div><h3>Mime et bruitages</h3>' +
+      "<p>Mime la carte, fais des bruitages, fredonne… mais <strong>pas un mot</strong>. Une seule proposition par carte, passe autorisée. C'est là que la mémoire des manches 1 et 2 fait la différence.</p></div></div>" +
+  "</section>" +
+  '<section class="panel"><h3>Interdits permanents</h3><p class="hint">Valables dans les 3 manches, l\'équipe adverse surveille :</p>' +
+    '<div class="forbid">' +
+      "<div><b>✕ Même famille</b><br>Pas de mot dérivé de la carte (ex. « chanteur » pour « chanson »).</div>" +
+      "<div><b>✕ Homophone</b><br>Pas de mot qui sonne pareil (ex. « verre » pour « vert »).</div>" +
+      "<div><b>✕ Traduction</b><br>Pas le mot dans une autre langue.</div>" +
+      "<div><b>✕ Épeler</b><br>Pas de lettres, d'initiales ni de « ça commence par… ».</div>" +
+      "<div><b>✕ Gestes avant la manche 3</b><br>Manches 1 et 2 : on parle, on ne mime pas.</div>" +
+      "<div><b>✕ Nommer la carte</b><br>Évidemment, ne dis jamais le mot à faire deviner.</div>" +
+    "</div></section>" +
+  '<section class="panel"><h3>Avant de commencer</h3>' +
+    '<p class="hint" style="margin-bottom:0">La partie démarre directement à la manche 1 : le téléphone passe au premier orateur, qui ne montre l\'écran à personne. La passe est autorisée dans les 3 manches si une carte bloque.</p></section>' +
+  '<button class="btn primary" data-action="new-game">🎉 Nouvelle partie</button>';
+}
+
+function renderCategories(){
+  var customCount = parseCustom(draft.customText).length;
+  var items = CATEGORIES.map(function(c){
+    var on = draft.categories.indexOf(c.id) >= 0;
+    return '<div class="cat-item"><div class="badge" style="background:' + c.color + '">' + esc(c.name.charAt(0)) + "</div>" +
+      "<div><h3>" + esc(c.name) + "</h3><p>" + esc(c.desc) + "</p></div>" +
+      '<div class="count">' + c.cards.length + " cartes</div></div>" +
+      '<div style="margin:-6px 0 4px 62px"><button class="toggle" data-action="toggle-cat" data-id="' + c.id + '" aria-pressed="' + on + '">' +
+      (on ? "✓ Dans la prochaine partie" : "Ajouter à la prochaine partie") + "</button></div>";
+  }).join("");
+  return '' +
+  '<div class="topbar"><button class="back" data-action="go-home" aria-label="Retour">←</button>' +
+    '<div><h2>Catégories</h2><p class="kicker">' + totalBank() + " cartes originales, toutes devinables aux 3 manches</p></div></div>" +
+  '<div class="cat-list">' + items + "</div>" +
+  '<section class="panel mt"><h3>✏️ Tes cartes perso</h3>' +
+    '<p class="hint">' + (customCount
+      ? customCount + " carte(s) perso sauvegardée(s) sur cet appareil : elles sont retrouvées à chaque partie, même après fermeture du jeu."
+      : "Aucune carte perso pour le moment. Ajoute les prénoms des invités, les délires du groupe… : elles seront sauvegardées et retrouvées à chaque partie.") + "</p>" +
+    '<button class="btn ghost" data-action="new-game">✏️ Gérer mes cartes perso</button></section>' +
+  '<button class="btn primary mt" data-action="new-game">🎉 Nouvelle partie</button>';
+}
+
+function collectSetup(){
+  document.querySelectorAll("[data-team-name]").forEach(function(input){
+    draft.teams[Number(input.getAttribute("data-team-name"))].name = input.value;
+  });
+  document.querySelectorAll("[data-player]").forEach(function(input){
+    var parts = input.getAttribute("data-player").split("-");
+    draft.teams[Number(parts[0])].players[Number(parts[1])] = input.value;
+  });
+  var custom = document.getElementById("custom-cards");
+  if (custom) setCustomText(custom.value);
+}
+function segHtml(action, values, current, suffix){
+  return '<div class="seg c' + values.length + '">' + values.map(function(v){
+    return '<button data-action="' + action + '" data-value="' + v + '" aria-pressed="' + (v === current) + '">' + v + (suffix || "") + "</button>";
+  }).join("") + "</div>";
+}
+function renderSetup(){
+  var teamsHtml = "";
+  for (var i = 0; i < draft.teamCount; i++){
+    (function(i){
+      var t = draft.teams[i];
+      var swatches = TEAM_COLORS.map(function(c){
+        return '<button class="swatch" data-action="team-color" data-team="' + i + '" data-color="' + c +
+          '" style="background:' + c + '" aria-pressed="' + (t.color === c) + '" aria-label="Couleur ' + c + '"></button>';
+      }).join("");
+      var players = t.players.map(function(p, j){
+        return '<div class="player-row"><span class="who">' + (j + 1) + "</span>" +
+          '<input type="text" data-player="' + i + "-" + j + '" value="' + esc(p) + '" placeholder="Prénom du joueur" maxlength="24" autocomplete="off">' +
+          (t.players.length > 2
+            ? '<button class="icon-btn" data-action="remove-player" data-team="' + i + '" data-idx="' + j + '" aria-label="Retirer ce joueur">✕</button>'
+            : "") +
+          "</div>";
+      }).join("");
+      teamsHtml += '<section class="team-card" style="--tc:' + t.color + '">' +
+        '<div class="team-head"><input type="text" data-team-name="' + i + '" value="' + esc(t.name) + '" placeholder="Nom de l\'équipe" maxlength="28" autocomplete="off"></div>' +
+        '<div class="swatches">' + swatches + "</div>" +
+        players +
+        (t.players.length < 8
+          ? '<button class="btn ghost small add-player" data-action="add-player" data-team="' + i + '">+ Ajouter un joueur</button>'
+          : "") +
+        "</section>";
+    })(i);
+  }
+  var catsHtml = CATEGORIES.map(function(c){
+    var on = draft.categories.indexOf(c.id) >= 0;
+    return '<button class="cat-btn" data-action="toggle-cat" data-id="' + c.id + '" aria-pressed="' + on + '" style="--cc:' + c.color + '">' +
+      '<b><span class="dot" style="background:' + c.color + '"></span>' + esc(c.name) + "</b>" +
+      "<span>" + c.cards.length + " cartes" + (on ? " · ✓ choisie" : "") + "</span></button>";
+  }).join("");
+  var customCount = parseCustom(draft.customText).length;
+  return '' +
+  '<div class="topbar"><button class="back" data-action="go-home" aria-label="Retour">←</button>' +
+    '<div><h2>Nouvelle partie</h2><p class="kicker">Équipes, cartes et chrono</p></div></div>' +
+  (setupError ? '<div class="error" role="alert">' + esc(setupError) + "</div>" : "") +
+  '<section class="panel"><h3>1 · Les équipes</h3>' +
+    '<p class="hint">2 joueurs minimum par équipe. L\'orateur tournera à chaque tour : tout le monde s\'y colle !</p>' +
+    '<span class="field-label">Nombre d\'équipes</span>' +
+    segHtml("team-count", [2,3,4], draft.teamCount, " équipes") +
+  "</section>" +
+  teamsHtml +
+  '<section class="panel"><h3>2 · Le paquet de cartes</h3>' +
+    '<p class="hint">Le même paquet sert pour les 3 manches : plus il est gros, plus la partie dure.</p>' +
+    '<span class="field-label">Cartes dans le paquet</span>' +
+    segHtml("deck-size", [20,30,40], draft.deckSize, " cartes") +
+    '<span class="field-label">Temps par tour</span>' +
+    segHtml("duration", [30,45,60], draft.duration, " s") +
+    '<span class="field-label">Catégories</span>' +
+    '<div class="cat-grid">' + catsHtml + "</div>" +
+    '<div class="btn-row mt"><button class="btn ghost small" data-action="cats-all">Tout cocher</button>' +
+    '<button class="btn ghost small" data-action="cats-none">Tout décocher</button></div>' +
+  "</section>" +
+  '<section class="panel"><h3>3 · Tes cartes perso</h3>' +
+    '<p class="hint">Une carte par ligne : prénoms des invités, souvenirs du groupe, délires internes… <strong>Elles sont sauvegardées automatiquement sur cet appareil dès que tu les écris</strong> : tu les retrouveras à chaque partie, même après avoir fermé le jeu. Abandonner une partie ne les efface pas.</p>' +
+    '<textarea id="custom-cards" placeholder="Ex. :&#10;Le chat de Léa&#10;La soirée de samedi dernier&#10;Notre prof de maths">' + esc(draft.customText) + "</textarea>" +
+    '<div id="custom-feedback">' + customFeedbackHtml() + "</div>" +
+    '<div class="custom-toggles">' +
+      '<button class="toggle" data-action="toggle-include-custom" aria-pressed="' + (draft.includeCustom !== false) + '"' + (draft.customOnly ? " disabled" : "") + '>' +
+        (draft.includeCustom !== false ? "✓ Inclure dans le paquet" : "Inclure dans le paquet") + "</button>" +
+      '<button class="toggle" data-action="toggle-custom-only" aria-pressed="' + draft.customOnly + '">' +
+        (draft.customOnly ? "✓ Mode 100 % perso activé" : "Mode 100 % perso") + "</button>" +
+    "</div>" +
+    (draft.customOnly
+      ? '<p class="hint" style="margin:10px 0 0">Mode 100 % perso : le paquet ne contient que tes cartes perso (10 minimum), les catégories ci-dessus sont ignorées.</p>'
+      : draft.includeCustom === false
+        ? '<p class="hint" style="margin:10px 0 0">Tes cartes perso restent sauvegardées mais sont gardées de côté pour cette partie : le paquet ne contient que les catégories cochées.</p>'
+        : "") +
+    '<div id="custom-list-wrap">' + customListHtml() + "</div>" +
+  "</section>" +
+  '<div class="sticky-bar"><button class="btn primary" data-action="start-game" style="min-height:66px;font-size:1.25rem">🃏 Créer le paquet et jouer</button></div>';
+}
+
+function renderPass(){
+  var team = game.teams[game.currentTeamIdx];
+  var speaker = currentSpeaker();
+  var r = ROUND_RULES[game.round];
+  var lastHtml = "";
+  if (game.lastTurn){
+    var lt = game.lastTurn;
+    lastHtml = '<div class="last-turn">⏰ Temps écoulé pour <strong>' + esc(lt.teamName) + "</strong> : +" + lt.points + " point" + (lt.points > 1 ? "s" : "") +
+      (lt.found.length ? '<br><span class="found-list">Trouvées : ' + lt.found.map(esc).join(", ") + "</span>" : '<br><span class="found-list">Aucune carte trouvée ce tour-ci.</span>') +
+      "</div>";
+  }
+  var resumeNote = game.savedRemainingMs > 0
+    ? "Tour interrompu : il reste " + Math.ceil(game.savedRemainingMs / 1000) + " s à " + esc(speaker) + "."
+    : "Tu auras " + game.settings.duration + " secondes pour faire deviner un maximum de cartes.";
+  return '' +
+  scoreBar() + roundBanner() +
+  '<div class="pass-screen">' +
+    lastHtml +
+    '<p class="who-label">📱 Passe le téléphone à</p>' +
+    '<p class="speaker" style="color:' + team.color + '">' + esc(speaker) + "</p>" +
+    '<p class="team-name">Équipe « ' + esc(team.name) + " »</p>" +
+    '<div class="pass-card"><h3>Manche ' + game.round + " · " + esc(r.title) + "</h3><p>" + esc(r.detail) + "</p>" +
+      '<p style="margin-top:10px"><strong style="color:var(--ink)">' + game.remaining.length + " carte" + (game.remaining.length > 1 ? "s" : "") + " restante" + (game.remaining.length > 1 ? "s" : "") + "</strong> dans la pioche. " + resumeNote + "</p>" +
+      '<p style="margin-top:10px">Interdits : mot de la même famille, homophone, traduction, épeler' + (game.round < 3 ? ", gestes" : "") + ".</p></div>" +
+    '<button class="btn primary" data-action="start-turn" style="min-height:72px;font-size:1.35rem">Je suis ' + esc(speaker) + ", c'est parti !</button>" +
+    '<div class="center mt"><button class="link-btn" data-action="go-home">Pause · retour à l\'accueil (partie sauvegardée)</button></div>' +
+  "</div>";
+}
+
+function renderTurn(){
+  var team = game.teams[game.currentTeamIdx];
+  var card = game.remaining[0];
+  var cat = card.c === "perso" ? { name:"Carte perso", color:"#ffd166" } : catById(card.c);
+  var seconds = Math.ceil(timer.remainingMs / 1000);
+  var totalMs = (game.turnDurationMs || game.settings.duration * 1000);
+  var pct = Math.max(0, Math.min(100, timer.remainingMs / totalMs * 100));
+  var fillClass = seconds <= 5 ? "danger" : seconds <= 10 ? "warn" : "";
+  var canPass = game.remaining.length > 1;
+  var passLabel = game.remaining.length <= 1 ? "Dernière carte !" : "⏭ Passer";
+  var foundHtml = game.turnFound.length
+    ? '<p class="turn-found"><b>+' + game.turnFound.length + " point" + (game.turnFound.length > 1 ? "s" : "") + " ce tour</b> · " + game.turnFound.map(esc).join(", ") + "</p>"
+    : '<p class="turn-found">Aucune carte trouvée pour l\'instant…</p>';
+  var pauseHtml = paused ?
+    '<div class="overlay"><div class="box"><h2>⏸ Pause</h2>' +
+    "<p>Le chrono est arrêté à " + seconds + " s. Reprends quand tout le monde est prêt — sans regarder la carte, évidemment.</p>" +
+    '<div class="stack"><button class="btn primary" data-action="resume-turn">▶ Reprendre le tour</button>' +
+    '<button class="btn ghost" data-action="end-turn">Terminer le tour</button>' +
+    '<button class="btn ghost" data-action="quit-turn">Quitter (partie sauvegardée)</button></div></div></div>' : "";
+  return '' +
+  scoreBar() + roundBanner() +
+  '<div class="timer-wrap"><div class="timer-top">' +
+    '<div class="timer-num' + (seconds <= 5 ? " danger" : "") + '" id="timer-num">' + seconds + '<span style="font-size:1.4rem"> s</span></div>' +
+    '<div class="cards-left">' + esc(currentSpeaker()) + " · " + esc(team.name) + "<br>" + game.remaining.length + " carte" + (game.remaining.length > 1 ? "s" : "") + " restante" + (game.remaining.length > 1 ? "s" : "") + "</div>" +
+  '</div><div class="timer-bar"><div class="timer-fill ' + fillClass + '" id="timer-fill" style="width:' + pct + '%"></div></div></div>' +
+  '<div class="play-card" style="--cc:' + cat.color + '">' +
+    '<div class="cat-tag">' + esc(cat.name) + " · manche " + game.round + "</div>" +
+    '<div class="word">' + esc(card.t) + "</div>" +
+    '<div class="rule-note">' + esc(ROUND_RULES[game.round].note) + "</div>" +
+  "</div>" +
+  '<div class="turn-actions">' +
+    '<button class="btn btn-found" data-action="found">✅ Trouvé !</button>' +
+    '<button class="btn btn-pass" data-action="pass-card"' + (canPass ? "" : " disabled") + ">" + passLabel + "</button>" +
+  "</div>" +
+  '<div class="turn-sub">' +
+    '<button class="btn ghost small" data-action="undo"' + (game.undoStack.length ? "" : " disabled") + ">↩ Annuler</button>" +
+    '<button class="btn ghost small" data-action="pause-turn">⏸ Pause</button>' +
+    '<button class="btn ghost small" data-action="end-turn">Fin du tour</button>' +
+  "</div>" +
+  foundHtml + pauseHtml;
+}
+
+function renderRoundEnd(){
+  var next = ROUND_RULES[game.round + 1];
+  var sorted = game.teams.map(function(t, i){ return { t:t, total:teamTotal(t) }; })
+    .sort(function(a, b){ return b.total - a.total; });
+  var lead = sorted[0].total === sorted[1].total
+    ? "Égalité en tête entre " + sorted.filter(function(s){ return s.total === sorted[0].total; }).map(function(s){ return "« " + esc(s.t.name) + " »"; }).join(" et ") + " !"
+    : "« " + esc(sorted[0].t.name) + " » mène la danse avec " + sorted[0].total + " points.";
+  return '' +
+  confettiHtml() +
+  '<div class="center" style="padding-top:10px"><div class="trophy">🎉</div>' +
+  "<h2 style=\"font-size:2.4rem\">Manche " + game.round + " terminée !</h2>" +
+  '<p class="winner-sub">Toutes les ' + game.deck.length + " cartes ont été trouvées.<br>" + lead + "</p></div>" +
+  '<section class="panel"><h3>Scores après la manche ' + game.round + "</h3>" + scoreTable(false) + "</section>" +
+  '<section class="panel"><h3>Manche ' + (game.round + 1) + " · " + esc(next.title) + "</h3>" +
+    '<p class="hint" style="margin-bottom:0">' + esc(next.detail) + "<br><br>On remélange le même paquet de " + game.deck.length + " cartes. Vous les connaissez maintenant… à vous de vous en souvenir !</p></section>" +
+  '<div class="stack"><button class="btn primary" data-action="next-round" style="min-height:66px;font-size:1.25rem">▶ Manche ' + (game.round + 1) + " : " + esc(next.title) + "</button>" +
+  '<div class="center"><button class="link-btn" data-action="go-home">Pause · retour à l\'accueil (partie sauvegardée)</button></div></div>';
+}
+
+function renderFinal(){
+  var totals = game.teams.map(teamTotal);
+  var best = Math.max.apply(null, totals);
+  var winners = game.teams.filter(function(t, i){ return totals[i] === best; });
+  var title, sub;
+  if (winners.length > 1){
+    title = "Égalité parfaite !";
+    sub = winners.map(function(t){ return "« " + esc(t.name) + " »"; }).join(" et ") +
+      " terminent à " + best + " points. Revanche immédiate ou mort subite avec une carte chacun ?";
+  } else {
+    title = esc(winners[0].name);
+    sub = "Victoire avec " + best + " points sur " + (game.deck.length * 3) + " possibles. " +
+      "Champions de la description, du mot unique et du mime !";
+  }
+  return '' +
+  confettiHtml() +
+  '<div style="padding-top:14px"><div class="trophy">' + (winners.length > 1 ? "🤝" : "🏆") + "</div>" +
+  '<p class="center" style="color:var(--muted);font-weight:900;letter-spacing:.06em;text-transform:uppercase">' +
+    (winners.length > 1 ? "Personne ne perd ce soir" : "Et les vainqueurs sont…") + "</p>" +
+  '<p class="winner-name">' + title + "</p>" +
+  '<p class="winner-sub">' + sub + "</p></div>" +
+  '<section class="panel"><h3>Scores finaux</h3>' + scoreTable(true) +
+    '<p class="hint" style="margin:12px 0 0">Détail par manche : M.1 décrire · M.2 un mot · M.3 mime. Paquet de ' + game.deck.length + " cartes, tours de " + game.settings.duration + " s.</p></section>" +
+  '<div class="stack">' +
+    '<button class="btn primary" data-action="replay" style="min-height:66px;font-size:1.25rem">🔁 Rejouer avec les mêmes équipes</button>' +
+    '<button class="btn cyan" data-action="new-game">🎉 Nouvelle partie</button>' +
+    '<button class="btn ghost" data-action="go-home">Retour à l\'accueil</button>' +
+  "</div>";
+}
+
+function render(){
+  var app = document.getElementById("app");
+  /* Même écran re-rendu après un clic (interrupteur, compteur, ajout ou
+     suppression, Trouvé/Passer…) : on garde exactement la position de
+     défilement. Seul un vrai changement d'écran repart en haut. */
+  var sameScreen = lastRenderedScreen !== "" && screen === lastRenderedScreen;
+  var scrollY = window.scrollY || window.pageYOffset || 0;
+  /* Au clavier, on rend aussi le focus au bouton équivalent, sans défiler. */
+  var focusAttrs = null;
+  var active = document.activeElement;
+  if (sameScreen && active && active.getAttribute && active.getAttribute("data-action")){
+    var keyboardFocus = false;
+    try { keyboardFocus = active.matches(":focus-visible"); } catch(e){}
+    if (keyboardFocus){
+      focusAttrs = {};
+      ["data-action","data-id","data-idx","data-team","data-value","data-color"].forEach(function(name){
+        var v = active.getAttribute(name);
+        if (v !== null) focusAttrs[name] = v;
+      });
+    }
+  }
+  var html = "";
+  if (screen === "home") html = renderHome();
+  else if (screen === "rules") html = renderRules();
+  else if (screen === "categories") html = renderCategories();
+  else if (screen === "setup") html = renderSetup();
+  else if (screen === "pass") html = renderPass();
+  else if (screen === "turn") html = renderTurn();
+  else if (screen === "roundEnd") html = renderRoundEnd();
+  else if (screen === "final") html = renderFinal();
+  app.innerHTML = html;
+  if (sameScreen){
+    window.scrollTo(0, scrollY);
+    if (focusAttrs){
+      var candidates = app.querySelectorAll("[data-action]");
+      for (var i = 0; i < candidates.length; i++){
+        var match = true;
+        for (var name in focusAttrs){
+          if (candidates[i].getAttribute(name) !== focusAttrs[name]){ match = false; break; }
+        }
+        if (match && !candidates[i].disabled){
+          try { candidates[i].focus({ preventScroll: true }); } catch(e){ candidates[i].focus(); }
+          window.scrollTo(0, scrollY);
+          break;
+        }
+      }
+    }
+  } else {
+    window.scrollTo(0, 0);
+  }
+  lastRenderedScreen = screen;
+}
+
+/* ---------- déroulement d'un tour ---------- */
+function stopTimer(){
+  if (timer.interval) clearInterval(timer.interval);
+  timer.interval = null;
+  releaseWakeLock();
+}
+function startTurn(){
+  game.phase = "turn";
+  game.turnDurationMs = game.savedRemainingMs > 0 ? game.savedRemainingMs : game.settings.duration * 1000;
+  game.savedRemainingMs = 0;
+  timer.remainingMs = game.turnDurationMs;
+  timer.lastSecond = Math.ceil(timer.remainingMs / 1000);
+  paused = false;
+  screen = "turn";
+  saveGame();
+  render();
+  requestWakeLock();
+  timer.endAt = Date.now() + timer.remainingMs;
+  if (timer.interval) clearInterval(timer.interval);
+  timer.interval = setInterval(tick, 100);
+  beep(880, 120, 0, "sine", 0.12);
+}
+function tick(){
+  if (paused || screen !== "turn") return;
+  timer.remainingMs = Math.max(0, timer.endAt - Date.now());
+  var seconds = Math.ceil(timer.remainingMs / 1000);
+  var num = document.getElementById("timer-num");
+  var fill = document.getElementById("timer-fill");
+  if (num){
+    num.innerHTML = seconds + '<span style="font-size:1.4rem"> s</span>';
+    num.classList.toggle("danger", seconds <= 5);
+  }
+  if (fill){
+    var totalMs = game.turnDurationMs || game.settings.duration * 1000;
+    fill.style.width = Math.max(0, Math.min(100, timer.remainingMs / totalMs * 100)) + "%";
+    fill.className = "timer-fill" + (seconds <= 5 ? " danger" : seconds <= 10 ? " warn" : "");
+  }
+  if (seconds !== timer.lastSecond){
+    timer.lastSecond = seconds;
+    if (seconds <= 5 && seconds > 0){ beep(660, 90, 0, "square", 0.07); vibrate(30); }
+    /* sauvegarde du temps restant pour une reprise fidèle */
+    game.savedRemainingMs = timer.remainingMs;
+    saveGame();
+  }
+  if (timer.remainingMs <= 0) endTurnByTime();
+}
+function advanceAfterTurn(){
+  var team = game.teams[game.currentTeamIdx];
+  team.speakerIdx = (team.speakerIdx + 1) % team.players.length;
+  game.nextTeamIdx = (game.currentTeamIdx + 1) % game.teams.length;
+}
+function endTurnByTime(){
+  stopTimer();
+  beep(196, 420, 0, "square", 0.16);
+  beep(196, 420, 480, "square", 0.16);
+  vibrate([220, 110, 220]);
+  var team = game.teams[game.currentTeamIdx];
+  game.lastTurn = { teamName: team.name, points: game.turnFound.length, found: game.turnFound.slice() };
+  /* la carte en cours retourne dans la pioche, on remélange */
+  game.remaining = shuffle(game.remaining);
+  advanceAfterTurn();
+  game.currentTeamIdx = game.nextTeamIdx;
+  game.turnFound = [];
+  game.undoStack = [];
+  game.savedRemainingMs = 0;
+  game.phase = "pass";
+  screen = "pass";
+  paused = false;
+  saveGame();
+  render();
+}
+function snapshot(){
+  return {
+    remaining: game.remaining.slice(),
+    scores: game.teams.map(function(t){ return t.scores.slice(); }),
+    turnFound: game.turnFound.slice(),
+    foundThisRound: game.foundThisRound.slice()
+  };
+}
+function cardFound(){
+  if (screen !== "turn" || paused || !game.remaining.length) return;
+  game.undoStack.push(snapshot());
+  if (game.undoStack.length > 60) game.undoStack.shift();
+  var card = game.remaining.shift();
+  game.teams[game.currentTeamIdx].scores[game.round - 1] += 1;
+  game.turnFound.push(card.t);
+  game.foundThisRound.push({ t: card.t, teamIdx: game.currentTeamIdx });
+  beep(1046, 110, 0, "sine", 0.14);
+  beep(1568, 160, 90, "sine", 0.12);
+  vibrate(45);
+  game.savedRemainingMs = timer.remainingMs;
+  if (!game.remaining.length){
+    stopTimer();
+    advanceAfterTurn();
+    game.turnFound = [];
+    game.undoStack = [];
+    game.lastTurn = null;
+    game.savedRemainingMs = 0;
+    if (game.round >= 3){
+      game.phase = "final"; screen = "final";
+      beep(784, 180, 0, "triangle", 0.16);
+      beep(988, 180, 180, "triangle", 0.16);
+      beep(1318, 380, 360, "triangle", 0.16);
+      vibrate([120, 80, 120, 80, 260]);
+    } else {
+      game.phase = "roundEnd"; screen = "roundEnd";
+      beep(784, 160, 0, "triangle", 0.15);
+      beep(1175, 300, 170, "triangle", 0.15);
+      vibrate([100, 70, 200]);
+    }
+    saveGame();
+    render();
+    return;
+  }
+  saveGame();
+  render();
+}
+function cardPassed(){
+  if (screen !== "turn" || paused) return;
+  if (game.remaining.length <= 1) return;
+  game.undoStack.push(snapshot());
+  if (game.undoStack.length > 60) game.undoStack.shift();
+  var card = game.remaining.shift();
+  game.remaining.push(card);
+  beep(392, 130, 0, "sine", 0.1);
+  vibrate(25);
+  game.savedRemainingMs = timer.remainingMs;
+  saveGame();
+  render();
+}
+function undoLast(){
+  if (screen !== "turn" || paused || !game.undoStack.length) return;
+  var snap = game.undoStack.pop();
+  game.remaining = snap.remaining;
+  game.teams.forEach(function(t, i){ t.scores = snap.scores[i]; });
+  game.turnFound = snap.turnFound;
+  game.foundThisRound = snap.foundThisRound;
+  beep(523, 110, 0, "sine", 0.1);
+  game.savedRemainingMs = timer.remainingMs;
+  saveGame();
+  render();
+}
+function pauseTurn(){
+  if (screen !== "turn") return;
+  paused = true;
+  timer.remainingMs = Math.max(0, timer.endAt - Date.now());
+  game.savedRemainingMs = timer.remainingMs;
+  saveGame();
+  render();
+}
+function resumeTurn(){
+  paused = false;
+  render();
+  timer.endAt = Date.now() + timer.remainingMs;
+  timer.lastSecond = Math.ceil(timer.remainingMs / 1000);
+  requestWakeLock();
+}
+function quitTurn(){
+  stopTimer();
+  timer.remainingMs = Math.max(0, timer.endAt - Date.now());
+  game.savedRemainingMs = timer.remainingMs;
+  game.phase = "pass";
+  paused = false;
+  saveGame();
+  screen = "home";
+  render();
+}
+
+/* ---------- actions ---------- */
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest ? ev.target.closest("[data-action]") : null;
+  if (!el || el.disabled) return;
+  var action = el.getAttribute("data-action");
+
+  if (screen === "setup" && action !== "start-game") collectSetup();
+
+  switch (action){
+    case "go-home":
+      if (screen === "turn") { quitTurn(); return; }
+      stopTimer(); screen = "home"; render(); break;
+    case "go-rules": screen = "rules"; render(); break;
+    case "go-categories": screen = "categories"; render(); break;
+    case "new-game":
+      stopTimer();
+      if (game && screen === "final"){ draft = draftFromGame(game); saveCustomState(); }
+      customClearArmed = false;
+      setupError = ""; screen = "setup"; render(); break;
+    case "resume": {
+      var saved = loadGame();
+      if (saved){
+        game = saved;
+        draft = draftFromGame(game);
+        saveCustomState();
+        screen = game.phase;
+        saveGame(); /* persiste une éventuelle migration de l'ancienne présélection */
+        render();
+      }
+      break;
+    }
+    case "discard-save":
+      clearSave(); game = null; screen = "home"; render(); break;
+    case "toggle-sound":
+      prefs.sound = !prefs.sound; savePrefs(); render();
+      if (prefs.sound) beep(880, 110, 0, "sine", 0.12);
+      break;
+    case "toggle-vibrate":
+      prefs.vibrate = !prefs.vibrate; savePrefs(); render();
+      if (prefs.vibrate) vibrate(60);
+      break;
+
+    /* création */
+    case "team-count": draft.teamCount = Number(el.getAttribute("data-value")); render(); break;
+    case "deck-size": draft.deckSize = Number(el.getAttribute("data-value")); render(); break;
+    case "duration": draft.duration = Number(el.getAttribute("data-value")); render(); break;
+    case "team-color":
+      draft.teams[Number(el.getAttribute("data-team"))].color = el.getAttribute("data-color");
+      render(); break;
+    case "add-player":
+      draft.teams[Number(el.getAttribute("data-team"))].players.push("");
+      render(); break;
+    case "remove-player":
+      draft.teams[Number(el.getAttribute("data-team"))].players.splice(Number(el.getAttribute("data-idx")), 1);
+      render(); break;
+    case "toggle-cat": {
+      var id = el.getAttribute("data-id");
+      var idx = draft.categories.indexOf(id);
+      if (idx >= 0) draft.categories.splice(idx, 1); else draft.categories.push(id);
+      render(); break;
+    }
+    case "cats-all": draft.categories = CATEGORIES.map(function(c){ return c.id; }); render(); break;
+    case "cats-none": draft.categories = []; render(); break;
+    case "toggle-include-custom":
+      if (!draft.customOnly){
+        draft.includeCustom = draft.includeCustom === false;
+        customClearArmed = false;
+        saveCustomState(); render();
+      }
+      break;
+    case "toggle-custom-only":
+      draft.customOnly = !draft.customOnly;
+      if (draft.customOnly) draft.includeCustom = true;
+      customClearArmed = false;
+      saveCustomState(); render(); break;
+    case "delete-custom": {
+      var cardsNow = parseCustom(draft.customText);
+      var title = cardsNow[Number(el.getAttribute("data-idx"))];
+      if (title) removeCustomCard(title);
+      render(); break;
+    }
+    case "clear-custom":
+      if (!customClearArmed){ customClearArmed = true; render(); }
+      else { clearCustomCards(); render(); }
+      break;
+    case "start-game": {
+      collectSetup();
+      setupError = validateDraft(draft);
+      if (setupError){ render(); window.scrollTo(0, 0); break; }
+      game = createGame(draft);
+      saveGame();
+      screen = "pass"; render();
+      beep(784, 120, 0, "triangle", 0.13);
+      break;
+    }
+
+    /* tour */
+    case "start-turn": startTurn(); break;
+    case "found": cardFound(); break;
+    case "pass-card": cardPassed(); break;
+    case "undo": undoLast(); break;
+    case "pause-turn": pauseTurn(); break;
+    case "resume-turn": resumeTurn(); break;
+    case "end-turn": endTurnByTime(); break;
+    case "quit-turn": quitTurn(); break;
+
+    /* manches suivantes / fin */
+    case "next-round":
+      game.round += 1;
+      game.remaining = shuffle(game.deck);
+      game.foundThisRound = [];
+      game.currentTeamIdx = game.nextTeamIdx % game.teams.length;
+      game.turnFound = []; game.undoStack = []; game.lastTurn = null;
+      game.savedRemainingMs = 0;
+      game.phase = "pass"; screen = "pass";
+      saveGame(); render();
+      break;
+    case "replay": {
+      var d = draftFromGame(game);
+      draft = d;
+      saveCustomState();
+      game = createGame(d);
+      saveGame();
+      screen = "pass"; render();
+      break;
+    }
+  }
+});
+
+/* cartes perso : sauvegarde immédiate à la frappe, sans perdre le focus */
+function refreshCustomUi(){
+  var feedback = document.getElementById("custom-feedback");
+  if (feedback) feedback.innerHTML = customFeedbackHtml();
+  var listWrap = document.getElementById("custom-list-wrap");
+  if (listWrap) listWrap.innerHTML = customListHtml();
+}
+document.addEventListener("input", function(ev){
+  if (ev.target && ev.target.id === "custom-cards"){
+    customFeedbackMsg = "";
+    customClearArmed = false;
+    setCustomText(ev.target.value);
+    refreshCustomUi();
+  }
+});
+/* en quittant le champ, on retire proprement les doublons internes */
+document.addEventListener("focusout", function(ev){
+  if (ev.target && ev.target.id === "custom-cards"){
+    var detailed = parseCustomDetailed(ev.target.value);
+    if (detailed.duplicates.length){
+      setCustomText(detailed.cards.join("\n"));
+      ev.target.value = draft.customText;
+      customFeedbackMsg = "Doublon(s) retiré(s) : " + detailed.duplicates.join(", ") + ".";
+      refreshCustomUi();
+    }
+  }
+});
+
+/* raccourcis clavier (pratique sur ordinateur) */
+document.addEventListener("keydown", function(ev){
+  if (screen !== "turn") return;
+  var tag = (ev.target && ev.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (ev.key === "Escape"){ paused ? resumeTurn() : pauseTurn(); return; }
+  if (paused) return;
+  if (ev.key === " " || ev.key === "Enter"){ ev.preventDefault(); cardFound(); }
+  else if (ev.key === "p" || ev.key === "P") cardPassed();
+  else if (ev.key === "u" || ev.key === "U") undoLast();
+});
+
+/* si l'onglet passe en arrière-plan pendant un tour, on met en pause */
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden && screen === "turn" && !paused) pauseTurn();
+});
+
+/* PWA : enregistrement du service worker quand le contexte le permet.
+   Dans l'aperçu intégré, l'échec est silencieux et le jeu reste jouable. */
+try {
+  if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)){
+    navigator.serviceWorker.register("data:application/javascript;base64,LyogU2VydmljZSB3b3JrZXIgaG9ycyBsaWduZS4KICAgRGFucyBsJ2FwZXLDp3UgTXVzZSBpbCB2aXQgc291cyBhc3NldHMvIChwb3J0w6llIGxpbWl0w6llKS4KICAgUG91ciB1bmUgcHVibGljYXRpb24gR2l0SHViIFBhZ2VzLCBkw6lwbGFjZXIgY2UgZmljaGllciDDoCBsYSByYWNpbmUKICAgw6AgY8O0dMOpIGQnaW5kZXguaHRtbCBldCBlbnJlZ2lzdHJlciAic3cuanMiIDogbGUgY2FjaGUgY2ktZGVzc291cwogICBmb25jdGlvbm5lIGFsb3JzIHBvdXIgdG91dGUgbCdhcHAuICovCmNvbnN0IENBQ0hFID0gInRpbWVzLXVwLXYxIjsKY29uc3QgU0hFTEwgPSBbIi4uL2luZGV4Lmh0bWwiLCAibWFuaWZlc3Qud2VibWFuaWZlc3QiLCAiaWNvbi0xOTIucG5nIiwgImljb24tNTEyLnBuZyJdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLmFkZEFsbChTSEVMTCkpLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgKGUpID0+IHsKICBlLndhaXRVbnRpbChjYWNoZXMua2V5cygpLnRoZW4oKGtleXMpID0+CiAgICBQcm9taXNlLmFsbChrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpCiAgKS50aGVuKCgpID0+IHNlbGYuY2xpZW50cy5jbGFpbSgpKSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGUucmVxdWVzdCkudGhlbigoaGl0KSA9PiBoaXQgfHwgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKChyZXMpID0+IHsKICAgICAgY29uc3QgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQoZS5yZXF1ZXN0LCBjb3B5KSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KS5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiKSkpCiAgKTsKfSk7Cg==").catch(function(){});
+  }
+} catch(e){}
+
+render();
+</script>
+<script>try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}}catch(e){}</script></body>
+</html>
